@@ -39,6 +39,24 @@ func TestAdminPaymentPolicyPendingUnavailableWithoutValidDeposit(t *testing.T) {
 	require.NoError(t, err)
 	require.Nil(t, s.PendingAmount)
 }
+func TestAdminPaymentPolicyFlagsUnavailablePendingOnlyForConfirmedHiring(t *testing.T) {
+	p := adminPolicyProposal()
+	p.Intents[0].Transactions[0].Currency = "USD"
+	_, s, _, err := projectAdminPaymentProposal(p)
+	require.NoError(t, err)
+	require.Contains(t, s.Anomalies, "contractual_pending_unavailable")
+
+	p = adminPolicyProposal()
+	p.Status = "pending"
+	p.WorkOrderID = nil
+	p.WorkOrderStatus = ""
+	p.Intents[0].IntentStatus = "checkout_ready"
+	p.Intents[0].Transactions = nil
+	_, s, _, err = projectAdminPaymentProposal(p)
+	require.NoError(t, err)
+	require.Nil(t, s.PendingAmount)
+	require.NotContains(t, s.Anomalies, "contractual_pending_unavailable")
+}
 func TestAdminPaymentPolicyOverflowFailsClosed(t *testing.T) {
 	p := adminPolicyProposal()
 	p.Intents[0].Transactions[0].AmountCents = math.MaxInt64

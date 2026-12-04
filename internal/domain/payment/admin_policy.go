@@ -117,7 +117,9 @@ func projectAdminPaymentProposal(p rm.AdminPaymentProposal) (rm.AdminPaymentBrea
 	for _, c := range currencies {
 		s.ApprovedAmounts = append(s.ApprovedAmounts, rm.AdminPaymentAmount{Currency: c, AmountCents: totals[c]})
 	}
-	if validTerms && p.WorkOrderID != nil && p.Status == "accepted" {
+	// Only a confirmed hiring (accepted proposal with a work order) owes a contractual balance.
+	hired := p.WorkOrderID != nil && p.Status == "accepted"
+	if validTerms && hired {
 		switch p.WorkOrderStatus {
 		case "paid":
 			s.PendingAmount = &rm.AdminPaymentAmount{Currency: b.Currency, AmountCents: 0}
@@ -127,7 +129,7 @@ func projectAdminPaymentProposal(p rm.AdminPaymentProposal) (rm.AdminPaymentBrea
 			}
 		}
 	}
-	if s.PendingAmount == nil {
+	if hired && s.PendingAmount == nil {
 		s.Anomalies = appendAdminFlag(s.Anomalies, "contractual_pending_unavailable")
 	}
 	return b, s, flags, nil
