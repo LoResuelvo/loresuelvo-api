@@ -1,0 +1,25 @@
+name: Redeploy API staging
+run-name: Redeploy API v0.0.80 to staging
+
+on:
+  push:
+    branches: [ops/redeploy-api-staging-20261205]
+    paths: [.github/workflows/redeploy-api-staging.yml]
+
+permissions:
+  contents: read
+  id-token: write
+  deployments: write
+
+concurrency:
+  group: api-staging-redeploy
+  cancel-in-progress: false
+
+jobs:
+  redeploy-staging:
+    uses: LoResuelvo/infra-devops/.github/workflows/deploy-api-environment.yml@7df25f161bc362fb89fb04c6fcbc144f62e8eb57
+    with:
+      environment: staging
+      config-file: deploy/api/config/staging.conf
+      image-ref: ghcr.io/loresuelvo/api@sha256:5c73edbae421c99ecc6a122c18b814b775f8d81a7bef887c0347f2d65e674d63
+      release-tag: v0.0.80
