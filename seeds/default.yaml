@@ -142,7 +142,11 @@ coverage_zones:
 
 categories:
   - name: Plomería
+    icon: droplet
+    description: Pérdidas, canillas, destapaciones, termotanques
   - name: Electricidad
+    icon: zap
+    description: Térmicas, enchufes, cortes de luz, instalaciones
 
 providers:
   - auth_id: auth0|seed-provider-plumbing

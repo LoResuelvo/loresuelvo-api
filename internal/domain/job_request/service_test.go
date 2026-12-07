@@ -33,6 +33,8 @@ type jobRequestRepositoryMock struct {
 	findByIDCalled                   bool
 	saveStatusCalled                 bool
 	savedStatus                      jobrequest.Status
+	queriedConversationID            int
+	queriedUserAuthID                string
 	err                              error
 }
 
@@ -63,6 +65,18 @@ func (r *jobRequestRepositoryMock) FindByUserAuthID(userAuthID string) ([]readmo
 		return nil, r.err
 	}
 	return r.foundJobRequests, nil
+}
+
+func (r *jobRequestRepositoryMock) FindOpenByConversationIDForUser(conversationID int, userAuthID string) (*readmodel.JobRequestSummary, error) {
+	r.queriedConversationID = conversationID
+	r.queriedUserAuthID = userAuthID
+	if r.err != nil {
+		return nil, r.err
+	}
+	if len(r.foundJobRequests) == 0 {
+		return nil, jobrequest.ErrJobRequestNotFound
+	}
+	return &r.foundJobRequests[0], nil
 }
 
 func (r *jobRequestRepositoryMock) FindByID(id int) (*jobrequest.JobRequest, error) {
@@ -528,6 +542,57 @@ func TestSHouldGetListOfJobRequests(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, expectedJobRequests, jobRequests)
+}
+
+func newJobRequestReadService(repo *jobRequestRepositoryMock, files jobrequest.FileService) *jobrequest.Service {
+	return jobrequest.NewService(
+		newCreationUnitForTest(repo),
+		repo,
+		newUserRepositoryMock(&consumerRepo{consumerID: 10}, &providerRepo{exists: true}),
+		&conversationRepo{},
+		files,
+		jobRequestTestClock{},
+		notificationStoreForTest(), nil,
+	)
+}
+
+func TestGetConversationJobRequestKeepsTheAcceptedRequestVisible(t *testing.T) {
+	address := consumer.Address{Street: "Avenida Corrientes", StreetNumber: "4320"}
+	repo := &jobRequestRepositoryMock{foundJobRequests: []readmodel.JobRequestSummary{{
+		ID:             7,
+		ConversationID: 30,
+		Title:          "Aire acondicionado split no enfría",
+		Status:         string(jobrequest.StatusAccepted),
+		ServiceAddress: &address,
+	}}}
+	service := newJobRequestReadService(repo, fileServiceForJobRequestTest())
+
+	jobRequest, err := service.GetConversationJobRequest(context.Background(), "auth0|provider", 30)
+
+	require.NoError(t, err)
+	assert.Equal(t, 30, repo.queriedConversationID)
+	assert.Equal(t, "auth0|provider", repo.queriedUserAuthID)
+	assert.Equal(t, string(jobrequest.StatusAccepted), jobRequest.Status)
+	assert.Equal(t, &address, jobRequest.ServiceAddress)
+}
+
+func TestGetConversationJobRequestReportsWhenTheConversationHasNoRequest(t *testing.T) {
+	service := newJobRequestReadService(&jobRequestRepositoryMock{}, fileServiceForJobRequestTest())
+
+	jobRequest, err := service.GetConversationJobRequest(context.Background(), "auth0|outsider", 30)
+
+	require.ErrorIs(t, err, jobrequest.ErrJobRequestNotFound)
+	assert.Nil(t, jobRequest)
+}
+
+func TestGetConversationJobRequestFailsWhenItsImagesAreUnavailable(t *testing.T) {
+	repo := &jobRequestRepositoryMock{foundJobRequests: []readmodel.JobRequestSummary{{ID: 7, ConversationID: 30}}}
+	files := &jobRequestImageValidatorMock{err: filedomain.ErrJobRequestImageNotAvailable}
+	service := newJobRequestReadService(repo, files)
+
+	_, err := service.GetConversationJobRequest(context.Background(), "auth0|consumer", 30)
+
+	require.ErrorIs(t, err, jobrequest.ErrJobRequestImageNotAvailable)
 }
 
 func TestAcceptJobRequestActivatesLinkedConversationForAssignedProvider(t *testing.T) {

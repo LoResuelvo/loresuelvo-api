@@ -1,7 +1,7 @@
 type: object
 description: >-
   Request to edit a category using optimistic concurrency. At least one of
-  `name` or `enabled` must be supplied. Unknown properties, null values,
+  `name`, `icon`, `description` or `enabled` must be supplied. Unknown properties, null values,
   duplicate keys, and trailing JSON values are rejected. The request body is
   limited to 64 KiB.
 required:
@@ -20,6 +20,17 @@ properties:
       and accents are preserved for display. Uniqueness uses the same lowercase
       normalization as category creation and covers disabled categories.
     example: Instalaciones sanitarias
+  icon:
+    type: string
+    maxLength: 40
+    pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+    description: Optional icon key in kebab case. An empty string removes the icon; clients resolve unknown keys to a generic icon.
+    example: droplet
+  description:
+    type: string
+    maxLength: 120
+    description: Optional short description for consumers. An empty string removes it. Length is measured in Unicode characters.
+    example: Pérdidas, canillas, destapaciones, termotanques
   enabled:
     type: boolean
     description: Optional availability state. No reason is required.
@@ -42,4 +53,6 @@ properties:
 additionalProperties: false
 anyOf:
 - required: [name]
+- required: [icon]
+- required: [description]
 - required: [enabled]

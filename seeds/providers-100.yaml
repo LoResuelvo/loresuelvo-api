@@ -142,11 +142,23 @@ coverage_zones:
 
 categories:
   - name: 'Plomería'
+    icon: 'droplet'
+    description: 'Pérdidas, canillas, destapaciones, termotanques'
   - name: 'Electricidad'
+    icon: 'zap'
+    description: 'Térmicas, enchufes, cortes de luz, instalaciones'
   - name: 'Gas'
+    icon: 'flame'
+    description: 'Pérdidas de gas, calefones, cocinas, habilitaciones'
   - name: 'Carpintería'
+    icon: 'hammer'
+    description: 'Puertas, muebles, placares, pisos de madera'
   - name: 'Pintura'
+    icon: 'paint-roller'
+    description: 'Paredes, techos, humedad, rejas y aberturas'
   - name: 'Climatización'
+    icon: 'snowflake'
+    description: 'Aires acondicionados, calefactores, instalación y service'
 
 providers:
   - auth_id: 'auth0|seed-provider-0001'

@@ -23,23 +23,27 @@ func jobRequestResponseFromDomain(createdJobRequest jobrequest.JobRequest) jobRe
 func jobRequestSummaryResponsesFromReadModel(jobRequests []readmodel.JobRequestSummary) []jobRequestSummaryResponse {
 	formattedJobRequests := make([]jobRequestSummaryResponse, len(jobRequests))
 	for i, jobRequest := range jobRequests {
-		formattedJobRequests[i] = jobRequestSummaryResponse{
-			ID:             jobRequest.ID,
-			ConversationID: jobRequest.ConversationID,
-			Title:          jobRequest.Title,
-			Description:    jobRequest.Description,
-			Status:         jobRequest.Status,
-			Requester: jobRequestRequesterResponse{
-				Name:    jobRequest.Requester.Name,
-				Surname: jobRequest.Requester.Surname,
-			},
-			Images:         jobRequestImageResponsesFromReadModel(jobRequest.Images),
-			ServiceAddress: serviceAddressResponseFromDomain(jobRequest.ServiceAddress),
-			CreatedOn:      jobRequest.CreatedOn.UTC(),
-		}
+		formattedJobRequests[i] = jobRequestSummaryResponseFromReadModel(jobRequest)
 	}
 
 	return formattedJobRequests
+}
+
+func jobRequestSummaryResponseFromReadModel(jobRequest readmodel.JobRequestSummary) jobRequestSummaryResponse {
+	return jobRequestSummaryResponse{
+		ID:             jobRequest.ID,
+		ConversationID: jobRequest.ConversationID,
+		Title:          jobRequest.Title,
+		Description:    jobRequest.Description,
+		Status:         jobRequest.Status,
+		Requester: jobRequestRequesterResponse{
+			Name:    jobRequest.Requester.Name,
+			Surname: jobRequest.Requester.Surname,
+		},
+		Images:         jobRequestImageResponsesFromReadModel(jobRequest.Images),
+		ServiceAddress: serviceAddressResponseFromDomain(jobRequest.ServiceAddress),
+		CreatedOn:      jobRequest.CreatedOn.UTC(),
+	}
 }
 
 func serviceAddressResponseFromDomain(address *consumer.Address) *serviceAddressResponse {

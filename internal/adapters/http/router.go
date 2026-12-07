@@ -365,6 +365,7 @@ func (router *Router) registerConversationRoutes(engine *gin.Engine, authMiddlew
 	engine.GET("/conversations", authMiddleware, router.conversationHandler.ListWorkConversations)
 	engine.GET("/conversations/:conversationID", authMiddleware, router.conversationHandler.GetConversation)
 	engine.POST("/conversations/:conversationID/messages", authMiddleware, router.conversationHandler.SendMessage)
+	engine.GET("/conversations/:conversationID/job-request", authMiddleware, router.jobRequestHandler.GetConversationJobRequest)
 }
 
 func (router *Router) registerChatbotRoutes(engine *gin.Engine, authMiddleware gin.HandlerFunc) {

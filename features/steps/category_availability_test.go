@@ -43,7 +43,7 @@ func registerCategoryAvailabilitySteps(sc *godog.ScenarioContext, s *testSuite) 
 		return s.sendAdminGet("/categories", map[string][]string{"include_disabled": {"true"}}, "")
 	})
 	sc.Step(`^el listado incluye el rubro "([^"]*)" y no incluye el rubro "([^"]*)"$`, s.categoryPublicList)
-	sc.Step(`^cada rubro listado incluye solamente su identificador y nombre visible$`, s.everyCategoryOnlyIncludesPublicFields)
+	sc.Step(`^cada rubro listado incluye solamente su identificador, nombre visible, ícono y descripción$`, s.everyCategoryOnlyIncludesPublicFields)
 	sc.Step(`^el listado incluye ambos rubros con su estado y versión$`, s.categoryAdministrativeList)
 }
 func (s *testSuite) categoryAvailabilityFixture(name string, enabled bool) error {

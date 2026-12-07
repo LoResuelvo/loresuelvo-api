@@ -16,10 +16,33 @@ type providerRatingSearchResponse struct {
 	Surname       string   `json:"surname"`
 	RatingAverage *float64 `json:"rating_average"`
 	RatingCount   *int     `json:"rating_count"`
+	CompletedJobs *int     `json:"completed_jobs"`
 }
 
 func registerProviderRatingSearchSteps(sc *godog.ScenarioContext, suite *testSuite) {
 	sc.Step(`^el resultado del prestador "([^"]*)" informa un promedio de rating de ([0-9.]+) y una cantidad de ratings de (\d+)$`, suite.providerSearchResultShowsRating)
+	sc.Step(`^el resultado del prestador "([^"]*)" informa (\d+) trabajos? realizados?$`, suite.providerSearchResultShowsCompletedJobs)
+}
+
+func (suite *testSuite) providerSearchResultShowsCompletedJobs(providerFullName string, expected int) error {
+	providers, err := suite.providerRatingSearchResponses()
+	if err != nil {
+		return err
+	}
+	for _, provider := range providers {
+		if !providerMatchesFullName(providerSummaryResponse{Name: provider.Name, Surname: provider.Surname}, providerFullName) {
+			continue
+		}
+		if provider.CompletedJobs == nil {
+			return fmt.Errorf("provider %q result does not include completed_jobs", providerFullName)
+		}
+		if *provider.CompletedJobs != expected {
+			return fmt.Errorf("expected provider %q completed jobs %d, got %d", providerFullName, expected, *provider.CompletedJobs)
+		}
+		return nil
+	}
+
+	return fmt.Errorf("provider %q was not found in search response: %s", providerFullName, string(suite.lastBody))
 }
 
 func (suite *testSuite) providerSearchResultShowsRating(providerFullName, expectedAverageText, expectedCountText string) error {

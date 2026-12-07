@@ -59,3 +59,21 @@ Feature: US-30.1 - Ver reputación en la búsqueda de prestadores
             When filtro técnicos por el rubro "Plomería"
             Then el resultado del prestador "Juan Pérez" informa un promedio de rating de 5 y una cantidad de ratings de 1
             And el resultado del prestador "Pedro Dib" informa un promedio de rating de 2 y una cantidad de ratings de 1
+
+    Rule: Cada resultado informa la cantidad de trabajos realizados por el prestador
+
+        Scenario: 30.1.4-RSP Contar como realizados solamente los trabajos pagados por completo
+            Given que existe una orden de trabajo programada para la propuesta aceptada de "juan.plomero@example.com" para "ana@example.com" por "100000.00" para la fecha y hora "2026-08-15T15:00:00Z" con la descripción:
+                """
+                Reparación de pérdida de agua en cocina.
+                """
+            And que el prestador "juan.plomero@example.com" informó la finalización con evidencia válida de la orden
+            And que el pago aprobado del saldo dejó la orden de trabajo pagada por completo
+            And que existe una orden de trabajo programada para la propuesta aceptada de "juan.plomero@example.com" para "ana@example.com" por "80000.00" para la fecha y hora "2026-08-16T16:00:00Z" con la descripción:
+                """
+                Cambio de canilla en el lavadero.
+                """
+            Given que estoy autenticado como consumidor "ana@example.com"
+            When filtro técnicos por el rubro "Plomería"
+            Then el resultado del prestador "Juan Pérez" informa 1 trabajo realizado
+            And el resultado del prestador "Pedro Dib" informa 0 trabajos realizados

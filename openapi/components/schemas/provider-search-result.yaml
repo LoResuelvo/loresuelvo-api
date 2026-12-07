@@ -1,5 +1,5 @@
 type: object
-description: Provider result returned by GET /providers when filtering by category_id, including the provider reputation summary.
+description: Provider result returned by GET /providers when filtering by category_id, including the provider reputation summary and completed jobs.
 required:
 - id
 - name
@@ -8,6 +8,7 @@ required:
 - profile_photo_url
 - rating_average
 - rating_count
+- completed_jobs
 - identity_verified
 properties:
   id:
@@ -45,6 +46,12 @@ properties:
     minimum: 0
     description: Number of all registered provider reviews, including hidden reviews.
     example: 2
+  completed_jobs:
+    type: integer
+    format: int32
+    minimum: 0
+    description: Number of the provider's work orders that were completed and fully paid.
+    example: 7
   identity_verified:
     type: boolean
     description: Whether the provider's current identity verification is approved.

@@ -8888,6 +8888,107 @@
                 }
             }
         },
+        "/conversations/{conversationId}/job-request": {
+            "get": {
+                "tags": [
+                    "JobRequests"
+                ],
+                "operationId": "getConversationJobRequest",
+                "summary": "Get the job request that started a conversation",
+                "description": "Returns the pending or accepted job request linked to the conversation, so both participants keep seeing what was asked and where the job takes place after the provider accepts it. Users outside the conversation get 404.",
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "conversationId",
+                        "in": "path",
+                        "required": true,
+                        "description": "Conversation identifier.",
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Job request of the conversation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JobRequestSummary"
+                                },
+                                "examples": {
+                                    "accepted": {
+                                        "value": {
+                                            "id": 1,
+                                            "conversation_id": 10,
+                                            "title": "Aire acondicionado split no enfría",
+                                            "description": "El equipo enciende pero tira aire a temperatura ambiente.",
+                                            "status": "accepted",
+                                            "service_address": {
+                                                "street": "Av. Corrientes",
+                                                "street_number": "4320"
+                                            },
+                                            "created_on": "2026-11-20T12:00:00Z",
+                                            "requester": {
+                                                "name": "Lucas",
+                                                "surname": "Pereyra"
+                                            },
+                                            "images": []
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The conversation id is not a positive integer.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication failed or the authenticated user id could not be obtained from the request context.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The conversation has no pending or accepted job request, or the user does not take part in it.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Unexpected error while reading the job request.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/chatbot/conversations": {
             "get": {
                 "tags": [
@@ -15748,7 +15849,7 @@
             },
             "ProviderSearchResult": {
                 "type": "object",
-                "description": "Provider result returned by GET /providers when filtering by category_id, including the provider reputation summary.",
+                "description": "Provider result returned by GET /providers when filtering by category_id, including the provider reputation summary and completed jobs.",
                 "required": [
                     "id",
                     "name",
@@ -15757,6 +15858,7 @@
                     "profile_photo_url",
                     "rating_average",
                     "rating_count",
+                    "completed_jobs",
                     "identity_verified"
                 ],
                 "properties": {
@@ -15801,6 +15903,13 @@
                         "minimum": 0,
                         "description": "Number of all registered provider reviews, including hidden reviews.",
                         "example": 2
+                    },
+                    "completed_jobs": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 0,
+                        "description": "Number of the provider's work orders that were completed and fully paid.",
+                        "example": 7
                     },
                     "identity_verified": {
                         "type": "boolean",
@@ -23049,6 +23158,19 @@
                         "maxLength": 100,
                         "description": "Category display name. Must be non-empty after trimming. Duplicate detection uses a lowercase normalized version. Length is measured in Unicode characters after trimming.",
                         "example": "Plomería"
+                    },
+                    "icon": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                        "description": "Optional icon key in kebab case. The server trims it and stores an empty string when omitted; clients resolve unknown keys to a generic icon.",
+                        "example": "droplet"
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "description": "Optional short description for consumers, trimmed by the server. Length is measured in Unicode characters.",
+                        "example": "Pérdidas, canillas, destapaciones, termotanques"
                     }
                 }
             },
@@ -23058,6 +23180,8 @@
                 "required": [
                     "id",
                     "name",
+                    "icon",
+                    "description",
                     "normalized_name"
                 ],
                 "properties": {
@@ -23069,6 +23193,16 @@
                     "name": {
                         "type": "string",
                         "example": "Plomería"
+                    },
+                    "icon": {
+                        "type": "string",
+                        "description": "Icon key chosen by an operator, or an empty string. Clients map it to their own icon set and fall back to a generic icon for unknown keys.",
+                        "example": "droplet"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Short description shown to consumers, or an empty string.",
+                        "example": "Pérdidas, canillas, destapaciones, termotanques"
                     },
                     "normalized_name": {
                         "type": "string",
@@ -23083,7 +23217,9 @@
                 "description": "Category list item returned by GET /categories. normalized_name is not included in list responses.",
                 "required": [
                     "id",
-                    "name"
+                    "name",
+                    "icon",
+                    "description"
                 ],
                 "properties": {
                     "id": {
@@ -23094,6 +23230,16 @@
                     "name": {
                         "type": "string",
                         "example": "Plomería"
+                    },
+                    "icon": {
+                        "type": "string",
+                        "description": "Icon key chosen by an operator, or an empty string. Clients map it to their own icon set and fall back to a generic icon for unknown keys.",
+                        "example": "droplet"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Short description shown to consumers, or an empty string.",
+                        "example": "Pérdidas, canillas, destapaciones, termotanques"
                     }
                 },
                 "additionalProperties": false
@@ -23104,6 +23250,8 @@
                 "required": [
                     "id",
                     "name",
+                    "icon",
+                    "description",
                     "enabled",
                     "version"
                 ],
@@ -23117,6 +23265,16 @@
                     "name": {
                         "type": "string",
                         "example": "Plomería"
+                    },
+                    "icon": {
+                        "type": "string",
+                        "description": "Icon key chosen by an operator, or an empty string. Clients map it to their own icon set and fall back to a generic icon for unknown keys.",
+                        "example": "droplet"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Short description shown to consumers, or an empty string.",
+                        "example": "Pérdidas, canillas, destapaciones, termotanques"
                     },
                     "enabled": {
                         "type": "boolean",
@@ -23133,7 +23291,7 @@
             },
             "EditCategoryRequest": {
                 "type": "object",
-                "description": "Request to edit a category using optimistic concurrency. At least one of `name` or `enabled` must be supplied. Unknown properties, null values, duplicate keys, and trailing JSON values are rejected. The request body is limited to 64 KiB.",
+                "description": "Request to edit a category using optimistic concurrency. At least one of `name`, `icon`, `description` or `enabled` must be supplied. Unknown properties, null values, duplicate keys, and trailing JSON values are rejected. The request body is limited to 64 KiB.",
                 "required": [
                     "expected_version"
                 ],
@@ -23148,6 +23306,19 @@
                         "type": "string",
                         "description": "Optional display name. The server trims surrounding whitespace, then requires 1–100 Unicode code points. The trimmed spelling, capitalization, and accents are preserved for display. Uniqueness uses the same lowercase normalization as category creation and covers disabled categories.",
                         "example": "Instalaciones sanitarias"
+                    },
+                    "icon": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                        "description": "Optional icon key in kebab case. An empty string removes the icon; clients resolve unknown keys to a generic icon.",
+                        "example": "droplet"
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "description": "Optional short description for consumers. An empty string removes it. Length is measured in Unicode characters.",
+                        "example": "Pérdidas, canillas, destapaciones, termotanques"
                     },
                     "enabled": {
                         "type": "boolean",
@@ -23170,6 +23341,16 @@
                     {
                         "required": [
                             "name"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "icon"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "description"
                         ]
                     },
                     {

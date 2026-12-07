@@ -14,5 +14,6 @@ type ProviderSearchResult struct {
 	CoverageZones    []coveragezone.CoverageZone
 	RatingAverage    float64
 	RatingCount      int
+	CompletedJobs    int
 	IdentityVerified bool
 }

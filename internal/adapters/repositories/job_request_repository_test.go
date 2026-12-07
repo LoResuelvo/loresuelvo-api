@@ -373,6 +373,34 @@ func TestJobRequestRepositoryFindByUserAuthIDReturnsOnlyPendingRequests(t *testi
 	assert.Empty(t, foundJobRequests)
 }
 
+func TestJobRequestRepositoryFindsTheAcceptedRequestOfAConversationForItsParticipants(t *testing.T) {
+	testContext := newJobRequestRepositoryTest(t)
+	consumerID := savedConsumerIDWithData(t, testContext, "auth0|job-request-conversation-consumer", "job.request.conversation.consumer@example.com", "Ana", "Perez")
+	providerID := savedProviderIDWithData(t, testContext, "auth0|job-request-conversation-provider", "job.request.conversation.provider@example.com", "Juan", "Gomez", "Plomeria")
+	savedConsumerIDWithData(t, testContext, "auth0|job-request-conversation-outsider", "job.request.conversation.outsider@example.com", "Carla", "Lopez")
+	requestToSave := validJobRequest(t, consumerID, providerID)
+	serviceAddress := consumer.Address{Street: "Av. Corrientes", StreetNumber: "4320", Floor: "3", Unit: "B"}
+	requestToSave.CaptureServiceAddress(serviceAddress)
+	savedJobRequest, err := testContext.jobRequestRepository.SaveWithConversation(requestToSave, conversationForJobRequest(t, consumerID, providerID))
+	require.NoError(t, err)
+	savedJobRequest.Status = jobrequest.StatusAccepted
+	require.NoError(t, testContext.jobRequestRepository.SaveStatus(context.Background(), *savedJobRequest))
+
+	foundByProvider, err := testContext.jobRequestRepository.FindOpenByConversationIDForUser(savedJobRequest.ConversationID, "auth0|job-request-conversation-provider")
+	require.NoError(t, err)
+	assert.Equal(t, savedJobRequest.ID, foundByProvider.ID)
+	assert.Equal(t, string(jobrequest.StatusAccepted), foundByProvider.Status)
+	require.NotNil(t, foundByProvider.ServiceAddress)
+	assert.Equal(t, serviceAddress, *foundByProvider.ServiceAddress)
+
+	foundByConsumer, err := testContext.jobRequestRepository.FindOpenByConversationIDForUser(savedJobRequest.ConversationID, "auth0|job-request-conversation-consumer")
+	require.NoError(t, err)
+	assert.Equal(t, savedJobRequest.ID, foundByConsumer.ID)
+
+	_, err = testContext.jobRequestRepository.FindOpenByConversationIDForUser(savedJobRequest.ConversationID, "auth0|job-request-conversation-outsider")
+	assert.ErrorIs(t, err, jobrequest.ErrJobRequestNotFound)
+}
+
 func TestJobRequestRepositoryCanSaveStatus(t *testing.T) {
 	testContext := newJobRequestRepositoryTest(t)
 	consumerID, providerID := savedJobRequestParticipants(t, testContext)

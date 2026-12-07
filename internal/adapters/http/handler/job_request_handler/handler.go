@@ -1,6 +1,7 @@
 package job_request_handler
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 
@@ -80,6 +81,31 @@ func (h *JobRequestHandler) GetJobRequests(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, jobRequestSummaryResponsesFromReadModel(jobRequests))
+}
+
+func (h *JobRequestHandler) GetConversationJobRequest(c *gin.Context) {
+	auth0ID, ok := httphandler.GetAuthenticatedUserID(c)
+	if !ok {
+		return
+	}
+
+	conversationID, err := httphandler.PositiveIDFromString(c.Param("conversationID"), "conversation id")
+	if err != nil {
+		httphandler.RespondError(c, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	jobRequest, err := h.jobRequestService.GetConversationJobRequest(c.Request.Context(), auth0ID, conversationID)
+	if errors.Is(err, jobrequest.ErrJobRequestNotFound) {
+		httphandler.RespondError(c, http.StatusNotFound, err.Error())
+		return
+	}
+	if err != nil {
+		httphandler.RespondError(c, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))
+		return
+	}
+
+	c.JSON(http.StatusOK, jobRequestSummaryResponseFromReadModel(*jobRequest))
 }
 
 func (h *JobRequestHandler) AcceptJobRequest(c *gin.Context) {

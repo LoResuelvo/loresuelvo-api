@@ -142,6 +142,8 @@ paths:
     $ref: ./paths/claim-detail.yaml
   /conversations:
     $ref: ./paths/conversations.yaml
+  /conversations/{conversationId}/job-request:
+    $ref: ./paths/conversation-job-request.yaml
   /chatbot/conversations:
     $ref: ./paths/chatbot-conversations.yaml
   /chatbot/conversations/{conversationId}/messages:

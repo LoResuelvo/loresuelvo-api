@@ -4,6 +4,8 @@ description: Category list item returned by GET /categories. normalized_name is 
 required:
 - id
 - name
+- icon
+- description
 properties:
   id:
     type: integer
@@ -12,4 +14,12 @@ properties:
   name:
     type: string
     example: Plomería
+  icon:
+    type: string
+    description: Icon key chosen by an operator, or an empty string. Clients map it to their own icon set and fall back to a generic icon for unknown keys.
+    example: droplet
+  description:
+    type: string
+    description: Short description shown to consumers, or an empty string.
+    example: Pérdidas, canillas, destapaciones, termotanques
 additionalProperties: false

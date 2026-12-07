@@ -15,6 +15,7 @@ type Repository interface {
 	SaveWithConversation(jobRequest JobRequest, pendingConversation conversation.Conversation) (*JobRequest, error)
 	ExistsBetweenWithAnyStatus(consumerID, providerID int, statuses []Status) (bool, error)
 	FindByUserAuthID(userAuthID string) ([]readmodel.JobRequestSummary, error)
+	FindOpenByConversationIDForUser(conversationID int, userAuthID string) (*readmodel.JobRequestSummary, error)
 	FindByID(id int) (*JobRequest, error)
 	SaveStatus(ctx context.Context, jobRequest JobRequest) error
 }

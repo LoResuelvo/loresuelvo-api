@@ -11,3 +11,14 @@ properties:
       detection uses a lowercase normalized version. Length is measured in Unicode
       characters after trimming.
     example: Plomería
+  icon:
+    type: string
+    maxLength: 40
+    pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+    description: Optional icon key in kebab case. The server trims it and stores an empty string when omitted; clients resolve unknown keys to a generic icon.
+    example: droplet
+  description:
+    type: string
+    maxLength: 120
+    description: Optional short description for consumers, trimmed by the server. Length is measured in Unicode characters.
+    example: Pérdidas, canillas, destapaciones, termotanques

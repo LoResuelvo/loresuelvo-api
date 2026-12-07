@@ -3,6 +3,8 @@ description: Current administrative category representation. `version` is a conc
 required:
 - id
 - name
+- icon
+- description
 - enabled
 - version
 properties:
@@ -14,6 +16,14 @@ properties:
   name:
     type: string
     example: Plomería
+  icon:
+    type: string
+    description: Icon key chosen by an operator, or an empty string. Clients map it to their own icon set and fall back to a generic icon for unknown keys.
+    example: droplet
+  description:
+    type: string
+    description: Short description shown to consumers, or an empty string.
+    example: Pérdidas, canillas, destapaciones, termotanques
   enabled:
     type: boolean
     example: true

@@ -58,7 +58,9 @@ type coverageZoneExternalReferenceSeed struct {
 }
 
 type categorySeed struct {
-	Name string `yaml:"name"`
+	Name        string `yaml:"name"`
+	Icon        string `yaml:"icon"`
+	Description string `yaml:"description"`
 }
 
 type providerSeed struct {
@@ -208,7 +210,11 @@ func seedDefaultData(ctx context.Context, database *sql.DB, publicBucket string,
 	}
 
 	for _, seed := range data.Categories {
-		if _, err := upsertSeedCategory(ctx, tx, seed.Name); err != nil {
+		categoryID, err := upsertSeedCategory(ctx, tx, seed.Name)
+		if err != nil {
+			return rollbackSeedTx(tx, err)
+		}
+		if err := seedCategoryPresentation(ctx, tx, categoryID, seed); err != nil {
 			return rollbackSeedTx(tx, err)
 		}
 	}
@@ -386,6 +392,24 @@ func upsertSeedCategory(ctx context.Context, tx *sql.Tx, categoryName string) (i
 	}
 
 	return categoryID, nil
+}
+
+// seedCategoryPresentation fills only what an operator has not set yet.
+func seedCategoryPresentation(ctx context.Context, tx *sql.Tx, categoryID int, seed categorySeed) error {
+	_, err := tx.ExecContext(
+		ctx,
+		`UPDATE categories
+		SET icon = CASE WHEN icon = '' THEN $2 ELSE icon END,
+			description = CASE WHEN description = '' THEN $3 ELSE description END
+		WHERE id = $1`,
+		categoryID,
+		strings.TrimSpace(seed.Icon),
+		strings.TrimSpace(seed.Description),
+	)
+	if err != nil {
+		return fmt.Errorf("seeding category %q presentation: %w", seed.Name, err)
+	}
+	return nil
 }
 
 func upsertSeedProviderProfilePhoto(ctx context.Context, tx *sql.Tx, publicBucket string, seed providerSeed) error {

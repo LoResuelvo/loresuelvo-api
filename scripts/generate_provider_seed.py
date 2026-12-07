@@ -20,6 +20,15 @@ CATEGORIES = [
     "Climatización",
 ]
 
+CATEGORY_PRESENTATION = {
+    "Plomería": ("droplet", "Pérdidas, canillas, destapaciones, termotanques"),
+    "Electricidad": ("zap", "Térmicas, enchufes, cortes de luz, instalaciones"),
+    "Gas": ("flame", "Pérdidas de gas, calefones, cocinas, habilitaciones"),
+    "Carpintería": ("hammer", "Puertas, muebles, placares, pisos de madera"),
+    "Pintura": ("paint-roller", "Paredes, techos, humedad, rejas y aberturas"),
+    "Climatización": ("snowflake", "Aires acondicionados, calefactores, instalación y service"),
+}
+
 GOOGLE_COMMUNE_PLACE_IDS = [
     "ChIJuQQBxzE1o5URe4mzo2cEmTc",
     "ChIJDWsSDp_KvJUR9QfscYcpGOU",
@@ -204,6 +213,10 @@ def write_seed(path: Path, categories: list[str], providers: list[dict[str, obje
         seed_file.write("\ncategories:\n")
         for category in categories:
             seed_file.write(f"  - name: {yaml_string(category)}\n")
+            if category in CATEGORY_PRESENTATION:
+                icon, description = CATEGORY_PRESENTATION[category]
+                seed_file.write(f"    icon: {yaml_string(icon)}\n")
+                seed_file.write(f"    description: {yaml_string(description)}\n")
         seed_file.write("\nproviders:\n")
         for provider in providers:
             seed_file.write(f"  - auth_id: {yaml_string(provider['auth_id'])}\n")

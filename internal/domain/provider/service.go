@@ -225,7 +225,11 @@ func (s *Service) GetProviderProfile(ctx context.Context, providerID int) (*Prov
 		return nil, err
 	}
 
-	profilePhotoURL, err := s.fileService.ResolvePublicURL(ctx, foundProvider.ProfilePhoto().FileID)
+	profilePhoto := foundProvider.ProfilePhoto()
+	if profilePhoto == nil {
+		return foundProvider, nil
+	}
+	profilePhotoURL, err := s.fileService.ResolvePublicURL(ctx, profilePhoto.FileID)
 	if err != nil {
 		return nil, fmt.Errorf("resolving provider profile photo url: %w", err)
 	}

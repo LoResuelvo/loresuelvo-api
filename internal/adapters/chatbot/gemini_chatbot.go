@@ -22,6 +22,7 @@ type GeminiChatbot struct {
 	model   string
 	client  *http.Client
 	options GeminiOptions
+	retry   geminiRetryPolicy
 }
 
 type providerRankingRequestPayload struct {
@@ -100,6 +101,7 @@ func NewGeminiChatbot(model, apiKey string) *GeminiChatbot {
 		apiKey: strings.TrimSpace(apiKey),
 		model:  model,
 		client: observability.NewLoggingHTTPClient("gemini", "generate_content", 0),
+		retry:  defaultGeminiRetryPolicy,
 	}
 }
 

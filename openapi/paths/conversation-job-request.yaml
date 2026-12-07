@@ -1,0 +1,67 @@
+get:
+  tags:
+  - JobRequests
+  operationId: getConversationJobRequest
+  summary: Get the job request that started a conversation
+  description: >-
+    Returns the pending or accepted job request linked to the conversation, so
+    both participants keep seeing what was asked and where the job takes place
+    after the provider accepts it. Users outside the conversation get 404.
+  security:
+  - BearerAuth: []
+  parameters:
+  - name: conversationId
+    in: path
+    required: true
+    description: Conversation identifier.
+    schema:
+      type: integer
+      format: int32
+      minimum: 1
+  responses:
+    '200':
+      description: Job request of the conversation.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/JobRequestSummary'
+          examples:
+            accepted:
+              value:
+                id: 1
+                conversation_id: 10
+                title: Aire acondicionado split no enfría
+                description: El equipo enciende pero tira aire a temperatura ambiente.
+                status: accepted
+                service_address:
+                  street: Av. Corrientes
+                  street_number: '4320'
+                created_on: '2026-11-20T12:00:00Z'
+                requester:
+                  name: Lucas
+                  surname: Pereyra
+                images: []
+    '400':
+      description: The conversation id is not a positive integer.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    '401':
+      description: Authentication failed or the authenticated user id could not be obtained from the request context.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AuthErrorResponse'
+    '404':
+      description: The conversation has no pending or accepted job request, or the user does not take part in it.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    '500':
+      description: Unexpected error while reading the job request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

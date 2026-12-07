@@ -26,7 +26,7 @@ func registerListCategoriesSteps(sc *godog.ScenarioContext, suite *testSuite) {
 	sc.Step(`^el listado incluye el rubro "([^"]*)"$`, suite.categoryListIncludes)
 	sc.Step(`^el sistema muestra un listado de rubros vacío$`, suite.systemShowsEmptyCategoryList)
 	sc.Step(`^el sistema devuelve los siguientes rubros en este orden:$`, suite.systemReturnsCategoriesInOrder)
-	sc.Step(`^cada rubro incluye solamente su identificador y su nombre visible$`, suite.everyCategoryOnlyIncludesPublicFields)
+	sc.Step(`^cada rubro incluye solamente su identificador, su nombre visible, su ícono y su descripción$`, suite.everyCategoryOnlyIncludesPublicFields)
 	sc.Step(`^el listado no expone el nombre normalizado ni datos internos de persistencia$`, suite.categoryListDoesNotExposeInternalData)
 }
 
@@ -159,8 +159,8 @@ func (suite *testSuite) everyCategoryOnlyIncludesPublicFields() error {
 		return fmt.Errorf("category list response is not valid JSON: %w", err)
 	}
 	for _, item := range items {
-		if len(item) != 2 || item["id"] == nil || item["name"] == nil {
-			return fmt.Errorf("expected category item to contain only id and name, got body %s", string(suite.lastBody))
+		if len(item) != 4 || item["id"] == nil || item["name"] == nil || item["icon"] == nil || item["description"] == nil {
+			return fmt.Errorf("expected category item to contain only id, name, icon and description, got body %s", string(suite.lastBody))
 		}
 	}
 	return nil

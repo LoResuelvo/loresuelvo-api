@@ -11,7 +11,7 @@ Feature: Consultar la disponibilidad de los rubros
             And que estoy autenticado sin permisos administrativos
             When consulto el listado de rubros
             Then el listado incluye el rubro "Plomería" y no incluye el rubro "Electricidad"
-            And cada rubro listado incluye solamente su identificador y nombre visible
+            And cada rubro listado incluye solamente su identificador, nombre visible, ícono y descripción
 
         Scenario: 38.2.18-LR Consultar todos los rubros con el permiso de lectura
             Given que existe el rubro habilitado "Plomería"

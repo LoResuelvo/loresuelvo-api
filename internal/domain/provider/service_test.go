@@ -614,6 +614,32 @@ func TestGetProviderProfileResolvesProfilePhotoURL(t *testing.T) {
 	assert.Equal(t, "juan.jpg", profile.ProfilePhoto().OriginalName)
 }
 
+func TestGetProviderProfileWithoutProfilePhotoSkipsURLResolution(t *testing.T) {
+	providerCategory := existingCategory()
+	foundProvider, err := provider.NewProvider(
+		"auth0|ricardo", "ricardo@example.com", "Ricardo", "Ferreyra", &providerCategory,
+		nil,
+		[]coveragezone.CoverageZone{defaultCoverageZone()},
+	)
+	require.NoError(t, err)
+	foundProvider.SetPersistenceID(13)
+	fileService := &profilePhotoValidatorMock{}
+	providerManager := newProviderServiceForTest(
+		nil,
+		&providerRepositoryMock{providerByID: foundProvider},
+		categoryFinderWithExistingCategory(),
+		fileService,
+		nil,
+		nil,
+	)
+
+	profile, err := providerManager.GetProviderProfile(context.Background(), 13)
+
+	require.NoError(t, err)
+	assert.Nil(t, profile.ProfilePhoto())
+	assert.Empty(t, fileService.resolvedFileIDs)
+}
+
 func TestGetProviderProfileReturnsNotFoundError(t *testing.T) {
 	repository := &providerRepositoryMock{findProviderByIDErr: provider.ErrDoesNotExist}
 	providerManager := newProviderServiceForTest(nil, repository, categoryFinderWithExistingCategory(), &profilePhotoValidatorMock{}, nil, nil)

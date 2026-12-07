@@ -62,7 +62,7 @@ func (chatbot *GeminiChatbot) generationConfig(responseJSONSchema any) *genai.Ge
 func (chatbot *GeminiChatbot) generateContent(ctx context.Context, client *genai.Client, operation string, contents []*genai.Content, config *genai.GenerateContentConfig) (*genai.GenerateContentResponse, error) {
 	// Avoid serialization overhead entirely in the production default path.
 	if chatbot.options.Observer == nil {
-		return client.Models.GenerateContent(ctx, chatbot.model, contents, config)
+		return chatbot.generateWithRetry(ctx, client, contents, config)
 	}
 	input, err := json.Marshal(contents)
 	if err != nil {
@@ -73,7 +73,7 @@ func (chatbot *GeminiChatbot) generateContent(ctx context.Context, client *genai
 		return nil, fmt.Errorf("encoding generation config: %w", err)
 	}
 	trace := GenerationTrace{Operation: operation, Model: chatbot.model, Contents: input, Config: requestedConfig}
-	result, generationErr := client.Models.GenerateContent(ctx, chatbot.model, contents, config)
+	result, generationErr := chatbot.generateWithRetry(ctx, client, contents, config)
 	if generationErr == nil && result == nil {
 		generationErr = errEmptyGeminiResponse
 	}
@@ -93,4 +93,10 @@ func (chatbot *GeminiChatbot) generateContent(ctx context.Context, client *genai
 	}
 	chatbot.options.Observer(ctx, trace)
 	return result, generationErr
+}
+
+func (chatbot *GeminiChatbot) generateWithRetry(ctx context.Context, client *genai.Client, contents []*genai.Content, config *genai.GenerateContentConfig) (*genai.GenerateContentResponse, error) {
+	return chatbot.retry.run(ctx, func(attemptCtx context.Context) (*genai.GenerateContentResponse, error) {
+		return client.Models.GenerateContent(attemptCtx, chatbot.model, contents, config)
+	})
 }

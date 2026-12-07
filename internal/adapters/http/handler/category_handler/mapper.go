@@ -7,6 +7,8 @@ func categoryResponseFromDomain(category category.Category) categoryResponse {
 		ID:             category.ID,
 		Name:           category.Name,
 		NormalizedName: category.NormalizedName,
+		Icon:           category.Icon,
+		Description:    category.Description,
 	}
 }
 
@@ -14,8 +16,10 @@ func categoryListItemResponsesFromDomain(categories []category.Category) []categ
 	response := make([]categoryListItemResponse, 0, len(categories))
 	for _, category := range categories {
 		response = append(response, categoryListItemResponse{
-			ID:   category.ID,
-			Name: category.Name,
+			ID:          category.ID,
+			Name:        category.Name,
+			Icon:        category.Icon,
+			Description: category.Description,
 		})
 	}
 

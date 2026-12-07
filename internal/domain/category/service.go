@@ -22,8 +22,8 @@ func NewService(categoryRepository Repository, unitOfWork UnitOfWork, operatorID
 	return &Service{categoryRepository: categoryRepository, unitOfWork: unitOfWork, operatorIDs: operatorIDs, clock: clock, impactReader: impactReader}
 }
 
-func (s *Service) CreateCategory(ctx context.Context, name, authSubject, correlationID string) (*Category, error) {
-	category, err := New(name)
+func (s *Service) CreateCategory(ctx context.Context, draft Draft, authSubject, correlationID string) (*Category, error) {
+	category, err := FromDraft(draft)
 	if err != nil {
 		return nil, err
 	}

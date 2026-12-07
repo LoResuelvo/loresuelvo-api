@@ -45,6 +45,7 @@ func providerSearchResponsesFromReadModel(results []readmodel.ProviderSearchResu
 			ProfilePhotoURL:  profilePhotoURL,
 			RatingAverage:    result.RatingAverage,
 			RatingCount:      result.RatingCount,
+			CompletedJobs:    result.CompletedJobs,
 			IdentityVerified: result.IdentityVerified,
 		})
 	}

@@ -45,6 +45,13 @@ const providerSearchSQL = `WITH selected_providers AS (
  JOIN work_orders wo ON wo.service_proposal_id = sp.id
  JOIN work_order_reviews review ON review.work_order_id = wo.id
  GROUP BY sp.provider_id
+), completed_jobs AS (
+ SELECT sp.provider_id, COUNT(wo.id) AS count
+ FROM selected_providers p
+ JOIN service_proposals sp ON sp.provider_id = p.user_id
+ JOIN work_orders wo ON wo.service_proposal_id = sp.id
+ WHERE wo.status = 'paid'
+ GROUP BY sp.provider_id
 ), identities AS (
  SELECT DISTINCT ON (s.provider_id) s.provider_id, s.status
  FROM selected_providers p
@@ -54,13 +61,14 @@ const providerSearchSQL = `WITH selected_providers AS (
 SELECT p.user_id, u.name, u.surname, c.name,
  COALESCE(u.profile_photo_file_id::text, ''), COALESCE(photo.original_name, ''),
  COALESCE(z.coverage_zones, '[]'::json), COALESCE(r.total, 0), COALESCE(r.count, 0),
- COALESCE(i.status, '')
+ COALESCE(j.count, 0), COALESCE(i.status, '')
 FROM selected_providers p
 JOIN users u ON u.id = p.user_id
 JOIN categories c ON c.id = $1 AND c.enabled = TRUE
 LEFT JOIN files photo ON photo.id = u.profile_photo_file_id
 LEFT JOIN zones z ON z.provider_id = p.user_id
 LEFT JOIN ratings r ON r.provider_id = p.user_id
+LEFT JOIN completed_jobs j ON j.provider_id = p.user_id
 LEFT JOIN identities i ON i.provider_id = p.user_id
 ORDER BY u.name ASC, u.surname ASC`
 
@@ -77,7 +85,7 @@ func (reader *ProviderSearchReader) FindByCategoryAndCoverageZoneID(ctx context.
 		var stats provider.RatingStats
 		var status identityverification.VerificationStatus
 		if err := rows.Scan(&result.ID, &result.Name, &result.Surname, &result.CategoryName,
-			&result.ProfilePhoto.FileID, &result.ProfilePhoto.OriginalName, &zones, &stats.Total, &stats.Count, &status); err != nil {
+			&result.ProfilePhoto.FileID, &result.ProfilePhoto.OriginalName, &zones, &stats.Total, &stats.Count, &result.CompletedJobs, &status); err != nil {
 			return nil, fmt.Errorf("scanning provider search result: %w", err)
 		}
 		if err := json.Unmarshal(zones, &result.CoverageZones); err != nil {

@@ -38,7 +38,7 @@ Feature: Listar rubros de prestador
             Given que existe el rubro "Plomería"
             And que estoy autenticado sin permisos administrativos
             When consulto el listado de rubros
-            Then cada rubro incluye solamente su identificador y su nombre visible
+            Then cada rubro incluye solamente su identificador, su nombre visible, su ícono y su descripción
             And el listado no expone el nombre normalizado ni datos internos de persistencia
 
     Rule: Solo los usuarios autenticados pueden consultar el catálogo

@@ -14,7 +14,7 @@ import (
 type editCategoryRequest struct{ Edit category.Edit }
 
 func (request *editCategoryRequest) UnmarshalJSON(data []byte) error {
-	fields, err := handler.StrictObject(data, "name", "enabled", "expected_version", "reason", "confirm_ongoing_orders")
+	fields, err := handler.StrictObject(data, "name", "icon", "description", "enabled", "expected_version", "reason", "confirm_ongoing_orders")
 	if err != nil {
 		return err
 	}
@@ -26,6 +26,12 @@ func (request *editCategoryRequest) UnmarshalJSON(data []byte) error {
 		case "name":
 			request.Edit.Name = new(string)
 			err = json.Unmarshal(value, request.Edit.Name)
+		case "icon":
+			request.Edit.Icon = new(string)
+			err = json.Unmarshal(value, request.Edit.Icon)
+		case "description":
+			request.Edit.Description = new(string)
+			err = json.Unmarshal(value, request.Edit.Description)
 		case "enabled":
 			request.Edit.Enabled = new(bool)
 			err = json.Unmarshal(value, request.Edit.Enabled)
@@ -44,14 +50,16 @@ func (request *editCategoryRequest) UnmarshalJSON(data []byte) error {
 }
 
 type administrativeCategoryResponse struct {
-	ID      int    `json:"id"`
-	Name    string `json:"name"`
-	Enabled bool   `json:"enabled"`
-	Version int    `json:"version"`
+	ID          int    `json:"id"`
+	Name        string `json:"name"`
+	Icon        string `json:"icon"`
+	Description string `json:"description"`
+	Enabled     bool   `json:"enabled"`
+	Version     int    `json:"version"`
 }
 
 func administrativeCategoryFromDomain(current category.Category) administrativeCategoryResponse {
-	return administrativeCategoryResponse{ID: current.ID, Name: current.Name, Enabled: current.Enabled, Version: current.Version}
+	return administrativeCategoryResponse{ID: current.ID, Name: current.Name, Icon: current.Icon, Description: current.Description, Enabled: current.Enabled, Version: current.Version}
 }
 
 func (h *CategoryHandler) EditCategory(c *gin.Context) {

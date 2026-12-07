@@ -45,7 +45,7 @@ func (h *CategoryHandler) CreateCategory(c *gin.Context) {
 		return
 	}
 
-	createdCategory, err := h.categoryService.CreateCategory(c.Request.Context(), req.Name, authSubject, correlationID)
+	createdCategory, err := h.categoryService.CreateCategory(c.Request.Context(), category.Draft{Name: req.Name, Icon: req.Icon, Description: req.Description}, authSubject, correlationID)
 	if err != nil {
 		handleCreateCategoryError(c, err)
 		return

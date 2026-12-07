@@ -148,16 +148,38 @@ func (s *Service) GetJobRequests(ctx context.Context, userAuthID string) ([]read
 		return nil, err
 	}
 	for index := range jobRequests {
-		resolvedImages, err := s.fileService.ResolveJobRequestImages(ctx, fileImagesFromReadModelImages(jobRequests[index].Images))
-		if errors.Is(err, filedomain.ErrJobRequestImageNotAvailable) {
-			return nil, ErrJobRequestImageNotAvailable
+		if err := s.resolveSummaryImages(ctx, &jobRequests[index]); err != nil {
+			return nil, err
 		}
-		if err != nil {
-			return nil, fmt.Errorf("resolving job request images: %w", err)
-		}
-		jobRequests[index].Images = readModelImagesFromFileImages(resolvedImages)
 	}
 	return jobRequests, nil
+}
+
+func (s *Service) GetConversationJobRequest(
+	ctx context.Context,
+	userAuthID string,
+	conversationID int,
+) (*readmodel.JobRequestSummary, error) {
+	jobRequest, err := s.repository.FindOpenByConversationIDForUser(conversationID, userAuthID)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.resolveSummaryImages(ctx, jobRequest); err != nil {
+		return nil, err
+	}
+	return jobRequest, nil
+}
+
+func (s *Service) resolveSummaryImages(ctx context.Context, jobRequest *readmodel.JobRequestSummary) error {
+	resolvedImages, err := s.fileService.ResolveJobRequestImages(ctx, fileImagesFromReadModelImages(jobRequest.Images))
+	if errors.Is(err, filedomain.ErrJobRequestImageNotAvailable) {
+		return ErrJobRequestImageNotAvailable
+	}
+	if err != nil {
+		return fmt.Errorf("resolving job request images: %w", err)
+	}
+	jobRequest.Images = readModelImagesFromFileImages(resolvedImages)
+	return nil
 }
 
 func (s *Service) Accept(ctx context.Context, providerAuthID string, jobRequestID int) (*JobRequest, error) {

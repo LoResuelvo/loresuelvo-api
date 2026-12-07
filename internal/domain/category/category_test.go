@@ -108,3 +108,47 @@ func TestCategoryAvailabilityChangesWithoutReason(t *testing.T) {
 		assert.Equal(t, enabled, current.Enabled)
 	}
 }
+
+func TestCategoryFromDraftKeepsPresentation(t *testing.T) {
+	created, err := category.FromDraft(category.Draft{Name: "Gas", Icon: "flame", Description: "Calefones y cocinas"})
+
+	assert.NoError(t, err)
+	assert.Equal(t, "Gas", created.Name)
+	assert.Equal(t, category.Presentation{Icon: "flame", Description: "Calefones y cocinas"}, created.Presentation)
+}
+
+func TestCategoryFromDraftRejectsInvalidIcon(t *testing.T) {
+	_, err := category.FromDraft(category.Draft{Name: "Gas", Icon: "Flame Icon"})
+
+	assert.ErrorIs(t, err, category.ErrInvalidIcon)
+}
+
+func TestCategoryEditChangesOnlyTheIcon(t *testing.T) {
+	current, _ := category.FromDraft(category.Draft{Name: "Gas", Icon: "flame", Description: "Calefones"})
+
+	changed, err := current.Edit(category.Edit{ExpectedVersion: 1, Icon: new("fan")}, false)
+
+	assert.NoError(t, err)
+	assert.True(t, changed)
+	assert.Equal(t, 2, current.Version)
+	assert.Equal(t, category.Presentation{Icon: "fan", Description: "Calefones"}, current.Presentation)
+}
+
+func TestCategoryEditKeepsVersionWhenPresentationIsUnchanged(t *testing.T) {
+	current, _ := category.FromDraft(category.Draft{Name: "Gas", Icon: "flame", Description: "Calefones"})
+
+	changed, err := current.Edit(category.Edit{ExpectedVersion: 1, Icon: new("flame"), Description: new(" Calefones ")}, false)
+
+	assert.NoError(t, err)
+	assert.False(t, changed)
+	assert.Equal(t, 1, current.Version)
+}
+
+func TestCategoryEditRejectsLongDescriptionWithoutChanges(t *testing.T) {
+	current, _ := category.New("Gas")
+
+	_, err := current.Edit(category.Edit{ExpectedVersion: 1, Description: new(strings.Repeat("a", 121))}, false)
+
+	assert.ErrorIs(t, err, category.ErrDescriptionTooLong)
+	assert.Empty(t, current.Description)
+}

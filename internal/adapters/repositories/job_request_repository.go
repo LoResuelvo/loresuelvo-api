@@ -277,9 +277,7 @@ func (repository *JobRequestRepository) SaveStatus(ctx context.Context, jobReque
 	return nil
 }
 
-func (repository *JobRequestRepository) FindByUserAuthID(userAuthID string) ([]readmodel.JobRequestSummary, error) {
-	rows, err := repository.db.Query(
-		`SELECT job_requests.id,
+const jobRequestSummarySelect = `SELECT job_requests.id,
 			job_requests.conversation_id,
 			job_requests.title,
 			job_requests.description,
@@ -296,7 +294,11 @@ func (repository *JobRequestRepository) FindByUserAuthID(userAuthID string) ([]r
 		INNER JOIN consumers ON consumers.user_id = job_requests.consumer_id
 		INNER JOIN users AS consumer_users ON consumer_users.id = consumers.user_id
 		INNER JOIN providers ON providers.user_id = job_requests.provider_id
-		INNER JOIN users AS provider_users ON provider_users.id = providers.user_id
+		INNER JOIN users AS provider_users ON provider_users.id = providers.user_id`
+
+func (repository *JobRequestRepository) FindByUserAuthID(userAuthID string) ([]readmodel.JobRequestSummary, error) {
+	jobRequests, err := repository.findSummaries(
+		jobRequestSummarySelect+`
 		WHERE job_requests.status = $1
 			AND (consumer_users.auth_id = $2 OR provider_users.auth_id = $2)
 		ORDER BY job_requests.created_on DESC, job_requests.id DESC`,
@@ -305,6 +307,39 @@ func (repository *JobRequestRepository) FindByUserAuthID(userAuthID string) ([]r
 	)
 	if err != nil {
 		return nil, fmt.Errorf("finding job requests by user auth id: %w", err)
+	}
+	return jobRequests, nil
+}
+
+func (repository *JobRequestRepository) FindOpenByConversationIDForUser(
+	conversationID int,
+	userAuthID string,
+) (*readmodel.JobRequestSummary, error) {
+	jobRequests, err := repository.findSummaries(
+		jobRequestSummarySelect+`
+		WHERE job_requests.conversation_id = $1
+			AND job_requests.status IN ($2, $3)
+			AND (consumer_users.auth_id = $4 OR provider_users.auth_id = $4)
+		ORDER BY job_requests.created_on DESC, job_requests.id DESC
+		LIMIT 1`,
+		conversationID,
+		jobrequest.StatusPending,
+		jobrequest.StatusAccepted,
+		userAuthID,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("finding job request by conversation id: %w", err)
+	}
+	if len(jobRequests) == 0 {
+		return nil, jobrequest.ErrJobRequestNotFound
+	}
+	return &jobRequests[0], nil
+}
+
+func (repository *JobRequestRepository) findSummaries(query string, args ...any) ([]readmodel.JobRequestSummary, error) {
+	rows, err := repository.db.Query(query, args...)
+	if err != nil {
+		return nil, err
 	}
 	defer func() {
 		_ = rows.Close()
@@ -328,19 +363,19 @@ func (repository *JobRequestRepository) FindByUserAuthID(userAuthID string) ([]r
 			&serviceUnit,
 			&foundJobRequest.CreatedOn,
 		); err != nil {
-			return nil, fmt.Errorf("scanning job request by user auth id: %w", err)
+			return nil, fmt.Errorf("scanning job request summary: %w", err)
 		}
 		foundJobRequest.CreatedOn = foundJobRequest.CreatedOn.UTC()
 		foundJobRequest.ServiceAddress, err = serviceAddressFromNullStrings(serviceStreet, serviceStreetNumber, serviceFloor, serviceUnit)
 		if err != nil {
-			return nil, fmt.Errorf("reading job request service address by user auth id: %w", err)
+			return nil, fmt.Errorf("reading job request service address: %w", err)
 		}
 
 		jobRequests = append(jobRequests, foundJobRequest)
 	}
 
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("iterating job requests by user auth id: %w", err)
+		return nil, fmt.Errorf("iterating job request summaries: %w", err)
 	}
 
 	jobRequestIDs := make([]int, 0, len(jobRequests))

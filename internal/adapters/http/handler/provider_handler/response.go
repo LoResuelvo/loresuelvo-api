@@ -18,6 +18,7 @@ type providerSearchResponse struct {
 	ProfilePhotoURL  string  `json:"profile_photo_url"`
 	RatingAverage    float64 `json:"rating_average"`
 	RatingCount      int     `json:"rating_count"`
+	CompletedJobs    int     `json:"completed_jobs"`
 	IdentityVerified bool    `json:"identity_verified"`
 }
 
