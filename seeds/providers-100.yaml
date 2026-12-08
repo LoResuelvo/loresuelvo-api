@@ -147,7 +147,7 @@ categories:
   - name: 'Electricidad'
     icon: 'zap'
     description: 'Térmicas, enchufes, cortes de luz, instalaciones'
-  - name: 'Gas'
+  - name: 'Gasista'
     icon: 'flame'
     description: 'Pérdidas de gas, calefones, cocinas, habilitaciones'
   - name: 'Carpintería'
@@ -183,7 +183,7 @@ providers:
     email: 'carlos.rodriguez.0003@seed.loresuelvo.local'
     name: 'Carlos'
     surname: 'Rodríguez'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-03', 'CABA-COMMUNE-08']
     profile_photo_file_id: e40b5e79-8e7e-5958-9185-e698345f3dae
     profile_photo_name: 'provider-0003.webp'
@@ -237,7 +237,7 @@ providers:
     email: 'martin.romero.0009@seed.loresuelvo.local'
     name: 'Martín'
     surname: 'Romero'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-09', 'CABA-COMMUNE-14']
     profile_photo_file_id: 98463a0d-6d72-5640-a16f-788c9acf30de
     profile_photo_name: 'provider-0009.webp'
@@ -291,7 +291,7 @@ providers:
     email: 'gonzalo.castro.0015@seed.loresuelvo.local'
     name: 'Gonzalo'
     surname: 'Castro'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-15', 'CABA-COMMUNE-05']
     profile_photo_file_id: 26bb94b1-a65d-5c81-84fe-3af44bda3e35
     profile_photo_name: 'provider-0015.webp'
@@ -345,7 +345,7 @@ providers:
     email: 'juan.perez.0021@seed.loresuelvo.local'
     name: 'Juan'
     surname: 'Pérez'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-06', 'CABA-COMMUNE-11']
     profile_photo_file_id: 89e23b89-6573-5dad-9dc6-0577518f8e77
     profile_photo_name: 'provider-0021.webp'
@@ -399,7 +399,7 @@ providers:
     email: 'diego.sanchez.0027@seed.loresuelvo.local'
     name: 'Diego'
     surname: 'Sánchez'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-12', 'CABA-COMMUNE-02']
     profile_photo_file_id: 4ef142aa-86a8-56ab-be13-05fb196ab7e6
     profile_photo_name: 'provider-0027.webp'
@@ -453,7 +453,7 @@ providers:
     email: 'federico.silva.0033@seed.loresuelvo.local'
     name: 'Federico'
     surname: 'Silva'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-03', 'CABA-COMMUNE-08']
     profile_photo_file_id: 59777b25-dd12-5ece-8d3c-d513838d3ebc
     profile_photo_name: 'provider-0033.webp'
@@ -507,7 +507,7 @@ providers:
     email: 'santiago.medina.0039@seed.loresuelvo.local'
     name: 'Santiago'
     surname: 'Medina'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-09', 'CABA-COMMUNE-14']
     profile_photo_file_id: 0fccfa6a-b837-58d1-ae6a-3f3f932949dc
     profile_photo_name: 'provider-0039.webp'
@@ -561,7 +561,7 @@ providers:
     email: 'pedro.garcia.0045@seed.loresuelvo.local'
     name: 'Pedro'
     surname: 'García'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-15', 'CABA-COMMUNE-05']
     profile_photo_file_id: 440e620f-7bcb-58d4-b471-ef9ce235a015
     profile_photo_name: 'provider-0045.webp'
@@ -615,7 +615,7 @@ providers:
     email: 'nicolas.ruiz.0051@seed.loresuelvo.local'
     name: 'Nicolás'
     surname: 'Ruiz'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-06', 'CABA-COMMUNE-11']
     profile_photo_file_id: 6c1057c9-bb1c-586b-8e6e-4a57a0194e47
     profile_photo_name: 'provider-0051.webp'
@@ -669,7 +669,7 @@ providers:
     email: 'matias.herrera.0057@seed.loresuelvo.local'
     name: 'Matías'
     surname: 'Herrera'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-12', 'CABA-COMMUNE-02']
     profile_photo_file_id: 4bb9bf86-e3a7-552d-9efc-7d5d111f1325
     profile_photo_name: 'provider-0057.webp'
@@ -723,7 +723,7 @@ providers:
     email: 'carlos.martinez.0063@seed.loresuelvo.local'
     name: 'Carlos'
     surname: 'Martínez'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-03', 'CABA-COMMUNE-08']
     profile_photo_file_id: 864d1819-7870-5794-9a14-0a8162845b8c
     profile_photo_name: 'provider-0063.webp'
@@ -777,7 +777,7 @@ providers:
     email: 'martin.alvarez.0069@seed.loresuelvo.local'
     name: 'Martín'
     surname: 'Álvarez'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-09', 'CABA-COMMUNE-14']
     profile_photo_file_id: 6af2c80e-7e48-562d-a98c-bb95d266394f
     profile_photo_name: 'provider-0069.webp'
@@ -831,7 +831,7 @@ providers:
     email: 'gonzalo.vega.0075@seed.loresuelvo.local'
     name: 'Gonzalo'
     surname: 'Vega'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-15', 'CABA-COMMUNE-05']
     profile_photo_file_id: 3403307c-7252-574c-b4a4-fbb36eaa651b
     profile_photo_name: 'provider-0075.webp'
@@ -885,7 +885,7 @@ providers:
     email: 'juan.lopez.0081@seed.loresuelvo.local'
     name: 'Juan'
     surname: 'López'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-06', 'CABA-COMMUNE-11']
     profile_photo_file_id: d0c384d7-bd9f-5e9a-a23a-4aeed65266a8
     profile_photo_name: 'provider-0081.webp'
@@ -939,7 +939,7 @@ providers:
     email: 'diego.torres.0087@seed.loresuelvo.local'
     name: 'Diego'
     surname: 'Torres'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-12', 'CABA-COMMUNE-02']
     profile_photo_file_id: c39dbba8-b37d-5cc5-9c3e-46d1282381e4
     profile_photo_name: 'provider-0087.webp'
@@ -993,7 +993,7 @@ providers:
     email: 'federico.ramos.0093@seed.loresuelvo.local'
     name: 'Federico'
     surname: 'Ramos'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-03', 'CABA-COMMUNE-08']
     profile_photo_file_id: bf7ccaf1-0704-54e2-bc2d-24c7cb672d42
     profile_photo_name: 'provider-0093.webp'
@@ -1047,7 +1047,7 @@ providers:
     email: 'santiago.rodriguez.0099@seed.loresuelvo.local'
     name: 'Santiago'
     surname: 'Rodríguez'
-    category: 'Gas'
+    category: 'Gasista'
     coverage_zone_codes: ['CABA-COMMUNE-09', 'CABA-COMMUNE-14']
     profile_photo_file_id: 1152677f-5aad-5f08-b039-37ce779ace65
     profile_photo_name: 'provider-0099.webp'

@@ -14,7 +14,7 @@ from pathlib import Path
 CATEGORIES = [
     "Plomería",
     "Electricidad",
-    "Gas",
+    "Gasista",
     "Carpintería",
     "Pintura",
     "Climatización",
@@ -23,7 +23,7 @@ CATEGORIES = [
 CATEGORY_PRESENTATION = {
     "Plomería": ("droplet", "Pérdidas, canillas, destapaciones, termotanques"),
     "Electricidad": ("zap", "Térmicas, enchufes, cortes de luz, instalaciones"),
-    "Gas": ("flame", "Pérdidas de gas, calefones, cocinas, habilitaciones"),
+    "Gasista": ("flame", "Pérdidas de gas, calefones, cocinas, habilitaciones"),
     "Carpintería": ("hammer", "Puertas, muebles, placares, pisos de madera"),
     "Pintura": ("paint-roller", "Paredes, techos, humedad, rejas y aberturas"),
     "Climatización": ("snowflake", "Aires acondicionados, calefactores, instalación y service"),
