@@ -27,8 +27,8 @@ Feature: Completar el pago del servicio
             And la respuesta informa el siguiente desglose en pesos argentinos:
                 | concepto                                  | monto    |
                 | saldo del servicio                         | 80000.00 |
-                | comisión de LoResuelvo pendiente           | 4000.00  |
-                | total a pagar ahora                        | 84000.00 |
+                | comisión de LoResuelvo pendiente           | 8000.00  |
+                | total a pagar ahora                        | 88000.00 |
             And la orden de trabajo todavía no queda pagada por completo
 
     Rule: El pago aprobado y verificado completa el saldo de la orden
@@ -36,7 +36,7 @@ Feature: Completar el pago del servicio
         Scenario: 28.2-CPS Marcar la orden como pagada después de aprobar el saldo
             Given que el prestador "juan.plomero@example.com" informó la finalización con evidencia válida de la orden
             And que "ana@example.com" inició el checkout del saldo de la orden de trabajo
-            When el sistema procesa una notificación válida de Mercado Pago y verifica un pago aprobado por "84000.00" pesos argentinos para ese saldo
+            When el sistema procesa una notificación válida de Mercado Pago y verifica un pago aprobado por "88000.00" pesos argentinos para ese saldo
             Then el intento de pago del saldo puede consultarse en estado "paid"
             And la orden de trabajo queda pagada por completo
             And la orden conserva la evidencia de finalización

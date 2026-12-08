@@ -9,7 +9,9 @@ import (
 const (
 	bookingCurrencyARS               = "ARS"
 	bookingDepositRateBasisPoints    = int64(2000)
-	bookingPlatformFeeTotalCents     = int64(500000)
+	platformFeeRateBasisPoints       = int64(1000)
+	minimumPlatformFeeCents          = int64(200000)
+	maximumPlatformFeeCents          = int64(2000000)
 	percentageBasisPointsDenominator = int64(10000)
 )
 
@@ -28,21 +30,27 @@ func (policy BookingPolicy) Calculate(serviceTotalCents int64, scheduledOn time.
 	if serviceTotalCents <= 0 {
 		return BookingTerms{}, ErrInvalidAmount
 	}
-	if serviceTotalCents > math.MaxInt64-bookingPlatformFeeTotalCents {
+	if serviceTotalCents > math.MaxInt64-maximumPlatformFeeCents {
 		return BookingTerms{}, ErrInvalidAmount
 	}
 
 	depositCents := policy.percentageOf(serviceTotalCents, bookingDepositRateBasisPoints)
-	platformFeeDueNowCents := policy.percentageOf(bookingPlatformFeeTotalCents, bookingDepositRateBasisPoints)
+	platformFeeTotalCents := policy.platformFeeFor(serviceTotalCents)
+	platformFeeDueNowCents := policy.percentageOf(platformFeeTotalCents, bookingDepositRateBasisPoints)
 
 	return NewBookingTerms(
 		bookingCurrencyARS,
 		serviceTotalCents,
 		depositCents,
-		bookingPlatformFeeTotalCents,
+		platformFeeTotalCents,
 		platformFeeDueNowCents,
 		scheduledOn.Add(-minimumBookingLeadTime),
 	)
+}
+
+func (policy BookingPolicy) platformFeeFor(serviceTotalCents int64) int64 {
+	fee := policy.percentageOf(serviceTotalCents, platformFeeRateBasisPoints)
+	return min(max(fee, minimumPlatformFeeCents), maximumPlatformFeeCents)
 }
 
 func (policy BookingPolicy) percentageOf(amountCents, rateBasisPoints int64) int64 {

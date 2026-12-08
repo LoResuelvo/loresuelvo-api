@@ -158,7 +158,7 @@ Feature: Crear propuesta de servicio
         When intento enviar una propuesta de servicio al consumidor "ana@example.com" con falta de parámetros
         Then el sistema rechaza la propuesta de servicio porque faltan parámetros obligatorios
 
-    Rule: Se congelan los términos económicos al crear la propuesta aplicando una seña del veinte por ciento y una comisión total fija de cinco mil pesos
+    Rule: Se congelan los términos económicos al crear la propuesta aplicando una seña del veinte por ciento y una comisión del diez por ciento de entre dos mil y veinte mil pesos
 
         Background:
             Given que existe un chat activo entre el consumidor "ana@example.com" y el prestador "juan.plomero@example.com"
@@ -172,12 +172,27 @@ Feature: Crear propuesta de servicio
                 | precio total del servicio              | 100000.00 |
                 | seña del prestador                     | 20000.00  |
                 | saldo del servicio                     | 80000.00  |
-                | comisión total de LoResuelvo           | 5000.00   |
-                | comisión de LoResuelvo cobrada ahora   | 1000.00   |
-                | comisión de LoResuelvo pendiente       | 4000.00   |
-                | total a pagar ahora                    | 21000.00  |
-                | saldo total a pagar más adelante       | 84000.00  |
-                | total de la contratación               | 105000.00 |
+                | comisión total de LoResuelvo           | 10000.00  |
+                | comisión de LoResuelvo cobrada ahora   | 2000.00   |
+                | comisión de LoResuelvo pendiente       | 8000.00   |
+                | total a pagar ahora                    | 22000.00  |
+                | saldo total a pagar más adelante       | 88000.00  |
+                | total de la contratación               | 110000.00 |
+
+        Scenario Outline: 53.10-PSP Limitar la comisión cuando <caso>
+            Given que estoy autenticado como prestador "juan.plomero@example.com"
+            When envío una propuesta con precio total de servicio de "<precio>" pesos para la fecha y hora "2026-07-06T10:00:00-03:00"
+            Then el sistema registra la propuesta de servicio
+            And la propuesta conserva el siguiente desglose en pesos argentinos:
+                | concepto                              | monto                |
+                | comisión total de LoResuelvo           | <comisión total>     |
+                | comisión de LoResuelvo cobrada ahora   | <comisión ahora>     |
+                | comisión de LoResuelvo pendiente       | <comisión pendiente> |
+
+            Examples:
+                | caso                                         | precio    | comisión total | comisión ahora | comisión pendiente |
+                | el diez por ciento no alcanza el mínimo      | 15000.00  | 2000.00        | 400.00         | 1600.00            |
+                | el diez por ciento supera el máximo          | 300000.00 | 20000.00       | 4000.00        | 16000.00           |
 
     Rule: La fecha programada debe dejar tiempo para pagar al menos un día antes
 

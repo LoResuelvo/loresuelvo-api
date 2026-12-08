@@ -26,10 +26,10 @@ Feature: Contratar un servicio mediante el pago de una seña
                 | concepto                              | monto     |
                 | precio total del servicio              | 100000.00 |
                 | seña del prestador                     | 20000.00  |
-                | comisión total de LoResuelvo           | 5000.00   |
-                | comisión de LoResuelvo cobrada ahora   | 1000.00   |
-                | total a pagar ahora                    | 21000.00  |
-                | saldo total a pagar más adelante       | 84000.00  |
+                | comisión total de LoResuelvo           | 10000.00  |
+                | comisión de LoResuelvo cobrada ahora   | 2000.00   |
+                | total a pagar ahora                    | 22000.00  |
+                | saldo total a pagar más adelante       | 88000.00  |
             And la propuesta de servicio permanece pendiente
             And el sistema no registra una orden de trabajo para la propuesta
 
@@ -51,7 +51,7 @@ Feature: Contratar un servicio mediante el pago de una seña
 
         Scenario: 21.4-CSP Aceptar la propuesta y generar una única orden con la seña aprobada
             Given que "ana@example.com" inició el checkout de la seña de una propuesta pendiente de "juan.plomero@example.com"
-            When el sistema procesa una notificación válida de Mercado Pago y verifica un pago aprobado por "21000.00" pesos argentinos para esa seña
+            When el sistema procesa una notificación válida de Mercado Pago y verifica un pago aprobado por "22000.00" pesos argentinos para esa seña
             Then el intento de pago puede consultarse en estado "paid"
             And la propuesta de servicio queda aceptada
             And el sistema registra una única orden de trabajo programada

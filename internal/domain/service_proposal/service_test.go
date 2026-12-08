@@ -212,12 +212,12 @@ func TestCreateServiceProposal(t *testing.T) {
 				terms.ServiceTotalCents() == validServiceAmount &&
 				terms.DepositCents() == 200 &&
 				terms.RemainingServiceBalanceCents() == 800 &&
-				terms.PlatformFeeTotalCents() == 500000 &&
-				terms.PlatformFeeDueNowCents() == 100000 &&
-				terms.RemainingPlatformFeeCents() == 400000 &&
-				terms.AmountDueNowCents() == 100200 &&
-				terms.RemainingAmountDueCents() == 400800 &&
-				terms.ContractTotalCents() == 501000
+				terms.PlatformFeeTotalCents() == 200000 &&
+				terms.PlatformFeeDueNowCents() == 40000 &&
+				terms.RemainingPlatformFeeCents() == 160000 &&
+				terms.AmountDueNowCents() == 40200 &&
+				terms.RemainingAmountDueCents() == 160800 &&
+				terms.ContractTotalCents() == 201000
 		})).
 		Return(validSavedServiceProposal(), nil).
 		Once()
