@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/LoResuelvo/loresuelvo-api/internal/domain/identityverification"
+	"github.com/LoResuelvo/loresuelvo-api/internal/observability"
 	"github.com/google/uuid"
 )
 
@@ -54,7 +55,7 @@ func NewClient(config Config) (*Client, error) {
 	if strings.TrimSpace(config.APIKey) == "" || config.WorkflowID == uuid.Nil || strings.TrimSpace(config.BaseURL) == "" || config.Timeout <= 0 {
 		return nil, identityverification.ErrVerifierMisconfigured
 	}
-	return &Client{apiKey: strings.TrimSpace(config.APIKey), workflowID: config.WorkflowID, baseURL: strings.TrimRight(config.BaseURL, "/"), httpClient: &http.Client{Timeout: config.Timeout}}, nil
+	return &Client{apiKey: strings.TrimSpace(config.APIKey), workflowID: config.WorkflowID, baseURL: strings.TrimRight(config.BaseURL, "/"), httpClient: observability.NewLoggingHTTPClient(verifierName, "create_session", config.Timeout)}, nil
 }
 
 func (client *Client) CreateSession(ctx context.Context, request identityverification.SessionRequest) (identityverification.SessionCredentials, error) {
